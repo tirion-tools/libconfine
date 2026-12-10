@@ -79,7 +79,7 @@ Consumers `add_subdirectory(launcher)` and link `confine_launcher`; status lines
 
 - **Fail closed.** Every layer is verified after it is applied; a missing layer is an error, never a warning. The
   helper exits instead of running with less confinement. The launcher exits 78 on any refusal.
-- **Mechanism, not policy.** The crate and the launcher enforce exactly what the caller's policy says; reviewing that
+- **Policy belongs to the caller.** The crate and the launcher enforce exactly what the caller's policy says; reviewing that
   policy (the allowlist, the argument rules, the paths) is the caller's job. Allowlists are packaged data, not
   untrusted input.
 - **Requirements.** Landlock at the policy's minimum ABI, seccomp, unprivileged user namespaces for the launcher.
