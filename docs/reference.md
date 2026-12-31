@@ -68,12 +68,20 @@ Rust (`confine`):
 | `probe::{Matrix, Probe}` | the denial-matrix harness |
 | `bpf::run` | a BPF interpreter for testing filters without installing them |
 | `alloc::ExitOnOom` | global allocator that writes a message and exits on allocation failure |
+| `owned_fd::LeaseFd` | ref-counted `Mutex<Option<Arc<OwnedFd>>>` lease waking blocked socket I/O with `shutdown(SHUT_RDWR)` on close and deferring `close(2)` until the final lease drops |
+| `macos::{SeatbeltPolicy, HelperRole, build_sbpl, build_sbpl_profile, escape_sbpl_path, enter_policy, enter, is_sandboxed, verify_self_sandboxed}` | deny-default Apple Seatbelt SBPL builders (cross-platform) plus macOS `setrlimit`, `sandbox_init`, and `sandbox_check == 1` attestation |
+| `macos_ipc::{FramedChannel, send_record, recv_record_owned, recv_record_owned_into, check_regular_nonexec}` | 4-byte LE framed `AF_UNIX` `SOCK_STREAM` IPC with `SCM_RIGHTS` `OwnedFd`/`LeaseFd` ownership and `FD_CLOEXEC` enforcement |
+| `win::{JobObjectLimits, LpacPolicy, WinHandle, apply_job_limits, create_job_object, self_check, PipeHandle, MappedReadOnly, write_response_section, DuplexPipeStream}` | cross-platform Windows LPAC/Job Object policies plus `#[cfg(windows)]` `windows-sys 0.61` confinement, pipe, and section primitives |
 
-C++ (`confine_launcher`, namespace `confine`): `HelperPolicy` (`helper_policy.h`) is the policy schema; the caller owns
-the table. `confine::lnx::launch(policy, options)` builds the box for static helpers and `launch_dynamic`
-(`linux/dynamic_box.h`) for a dynamically linked one; `check_credentials` and `check_fds` are the contract checks.
-Consumers `add_subdirectory(launcher)` and link `confine_launcher`; status lines are `R <reason>` (refused),
-`F <step> <errno>` (failed in the box) and `P <pid>` (started), and every failure ends in exit 78.
+C++ (`confine_handles` and `confine_launcher`, namespace `confine`):
+- `confine_handles` (header-only, cross-platform): `handles.h` (`UniqueFd`, `UntrustedPeerHandle`,
+  `BrokerHandleRegistry`, `BasicDrainedOverlapped`, Win32 `DrainedOverlapped`) and `log_pump_policy.h`
+  (`LogPumpLimits`, `TokenBucket`, `BoundedLogRing`, `LogStreamFilter`).
+- `confine_launcher` (Linux): `HelperPolicy` (`helper_policy.h`) is the policy schema; the caller owns
+  the table. `confine::lnx::launch(policy, options)` builds the box for static helpers and `launch_dynamic`
+  (`linux/dynamic_box.h`) for a dynamically linked one; `check_credentials` and `check_fds` are the contract checks.
+  Consumers `add_subdirectory(launcher)` and link `confine_launcher`; status lines are `R <reason>` (refused),
+  `F <step> <errno>` (failed in the box) and `P <pid>` (started), and every failure ends in exit 78.
 
 ## Security model
 
