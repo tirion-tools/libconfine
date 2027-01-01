@@ -17,5 +17,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Allow unprivileged user namespaces for launcher tests
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: tools/gate.sh
         run: tools/container.sh tools/gate.sh
